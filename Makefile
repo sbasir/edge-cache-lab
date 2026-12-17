@@ -369,13 +369,13 @@ infra-up-set-dns: ## Infra: Apply infra changes and then update DNS
 infra-up-and-set-dns: infra-up-set-dns ## Infra: Alias for infra-up-set-dns
 
 infra-github-actions-oidc-role: ## Infra: Deploy GitHub Actions OIDC IAM role stack
-	@command -v rain >/dev/null 2>&1 || { echo "`rain` is required to deploy GitHub Actions OIDC Role. Install rain (brew install rain)"; exit 1; } ;
-	@command -v aws >/dev/null 2>&1 || { echo "AWS CLI is required to retrieve OIDC Role ARN after deployment. Install AWS CLI (https://aws.amazon.com/cli/)"; exit 1; } ;
+	@command -v aws >/dev/null 2>&1 || { echo "AWS CLI is required to deploy the GitHub Actions OIDC role. Install AWS CLI (https://aws.amazon.com/cli/)"; exit 1; } ;
 	@cd infra && \
-	rain deploy github-actions-oidc-role.yaml \
-		EdgeCacheLabGitHubActionsOIDC \
-		--yes && \
-	aws cloudformation describe-stacks \
+	$(AWS) cloudformation deploy \
+		--template-file github-actions-oidc-role.yaml \
+		--stack-name EdgeCacheLabGitHubActionsOIDC \
+		--capabilities CAPABILITY_NAMED_IAM && \
+	$(AWS) cloudformation describe-stacks \
 		--stack-name=EdgeCacheLabGitHubActionsOIDC \
 		--query 'Stacks[0].Outputs[?OutputKey == `GitHubActionsRoleArn`].OutputValue' \
 		--output text \
